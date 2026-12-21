@@ -3,6 +3,33 @@
 > [!NOTE]
 > The Helm chart now assumes you have the [RabbitMQ Cluster Operator](https://www.rabbitmq.com/kubernetes/operator/operator-overview) pre-installed on your Kubernetes cluster. Alternatively, it can be configured to use your existing RabbitMQ instance - see [the README file](./README.md#deploying-the-application-via-helm) for details.
 
+## dataone-indexer version 3.6.0 & helm chart version 2.5.0
+
+### Release date: 2026-12-21
+
+### dataone indexer version 3.6.0
+
+This release improves indexing of schema.org JSON-LD metadata.
+
+#### Enhancements (schema.org JSON-LD):
+- Spatial coverage: `GeoCoordinates` points and `GeoShape` `line` and `polygon` values are now indexed, in addition to `box`. Each geometry gets its own geohashes, and invalid geometries are logged and skipped. Longitudes greater than 180 are now converted correctly ([Issue #100](https://github.com/DataONEorg/dataone-indexer/issues/100))
+- Language-tagged values (e.g. from a `"@language": "en"` context, as used by PANGAEA) are now indexed as plain strings, without a trailing `@en` language tag ([Issue #379](https://github.com/DataONEorg/dataone-indexer/issues/379))
+- `datePublished` no longer returns multiple values when a dataset contains child Datasets referenced via `hasPart` or `workExample` ([Issue #332](https://github.com/DataONEorg/dataone-indexer/issues/332))
+
+#### Dependency updates:
+- Updated Docker base image to `eclipse-temurin:25-jre-resolute`, to pick up the latest Java 25 security fixes
+
+### helm chart version 2.5.0
+
+In addition to deploying the above changes for indexer version 3.6.0, this chart release adds an optional RabbitMQ queue monitor for checkmk.
+(Note that there was no official release for chart 2.4.* - numbering has skipped to 2.5.0 to avoid confusion)
+
+#### New Feature: RabbitMQ queue monitor (checkmk):
+
+An optional CronJob periodically queries the RabbitMQ management API from inside the cluster, and writes queue sizes as a checkmk "local check" spool file. checkmk can then alert on queue backlogs, queues with waiting messages but no consumers, and an unreachable management API. Nothing is exposed outside the cluster.
+
+Disabled by default; enable with `queueMonitor.enabled: true`. By default, the file is written to `/var/metacat/checkmk` on the volume shared with metacat. See the `queueMonitor` section of `values.yaml` for configuration details.
+
 
 ## dataone-indexer version 3.5.0 & helm chart version 2.3.0
 
