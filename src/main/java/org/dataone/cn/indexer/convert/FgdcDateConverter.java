@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -63,7 +64,7 @@ public class FgdcDateConverter implements IConverter {
     public String convert(String data) {
         Date date = textToDate(data);
         if (date != null) {
-            SimpleDateFormat sdf = new SimpleDateFormat(OUTPUT_DATE_FORMAT);
+            SimpleDateFormat sdf = new SimpleDateFormat(OUTPUT_DATE_FORMAT, Locale.ROOT);
             sdf.setTimeZone(OUTPUT_TIMEZONE);
             String outputDateFormat = sdf.format(date.getTime());
             return outputDateFormat;
@@ -102,7 +103,7 @@ public class FgdcDateConverter implements IConverter {
             if (convertMonth) {
                 extractedYear = dateString.substring(dateStringLen - 4, dateStringLen);
 
-                SimpleDateFormat formatter = new SimpleDateFormat("MMM");
+                SimpleDateFormat formatter = new SimpleDateFormat("MMM", Locale.ENGLISH);
                 try {
                     Date tempDate = formatter.parse(dateString.substring(0, 3));
                     Calendar cal = Calendar.getInstance();
@@ -167,7 +168,7 @@ public class FgdcDateConverter implements IConverter {
             String extractedDate = extractedYear + "-" + extractedMonth + "-" + extractedDay
                     + " 00:00:00+0000";
 
-            SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ssZ");
+            SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ssZ", Locale.ROOT);
             formatter.setTimeZone(TimeZone.getTimeZone("GMT"));
 
             try {
