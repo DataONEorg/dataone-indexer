@@ -652,6 +652,34 @@ public class JsonLdSubprocessorTest extends DataONESolrJettyTestBase {
     }
 
     /**
+     * jsonld-java formats integer literals with the default locale, e.g. -19 as Persian digits
+     * (fa-IR), Arabic-Indic digits (ar-EG) or with a U+2212 minus sign (sv-SE). Integer
+     * coordinates must still be indexed.
+     */
+    @Test
+    public void testIntegerCoordinatesWithNonLatinLocale() throws Exception {
+        String json = "{\"@context\":\"https://schema.org/\",\"@type\":\"Dataset\","
+                + "\"spatialCoverage\":{\"@type\":\"Place\",\"geo\":"
+                + "{\"@type\":\"GeoCoordinates\",\"latitude\":-19,\"longitude\":-51}}}";
+        Locale original = Locale.getDefault();
+        try {
+            for (String tag : new String[] {"fa-IR", "ar-EG", "sv-SE"}) {
+                Locale.setDefault(Locale.forLanguageTag(tag));
+                Map<String, SolrDoc> docs = new HashMap<String, SolrDoc>();
+                jsonLdSubprocessor.processDocument("locale-" + tag, docs,
+                        new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
+                SolrDoc doc = docs.get("locale-" + tag);
+                assertEquals(tag, Collections.singletonList("-19.0"),
+                        doc.getAllFieldValues("southBoundCoord"));
+                assertEquals(tag, Collections.singletonList("-51.0"),
+                        doc.getAllFieldValues("westBoundCoord"));
+            }
+        } finally {
+            Locale.setDefault(original);
+        }
+    }
+
+    /**
      * Pangaea records declare "@language": "en" in the context. Indexed values must not
      * carry a "@en" language tag suffix.
      */
