@@ -22,7 +22,7 @@ import ch.hsr.geohash.GeoHash;
 
 /**
  * Extract one representative bounding box and per-geometry center geohashes.
- * 
+ *
  * For JSON-LD datasets, `Place.geo` values of type `GeoCoordinates` or `GeoShape`
  * (`box`, `line`, and `polygon`) are converted to individual bounding boxes.
  * As with EML, multi-valued geohashes represent each box's center; the four
@@ -180,6 +180,7 @@ public class SchemaOrgSpatialField implements ISolrDataField {
     }
 
     private double coordinate(String value, boolean latitude) {
+        value = toAsciiNumber(value);
         String converted = latitude ? latitudeConverter.convert(value) : longitudeConverter.convert(value);
         if (!latitude && converted != null) {
             double originalLongitude = Double.parseDouble(value.trim());
@@ -195,6 +196,28 @@ public class SchemaOrgSpatialField implements ISolrDataField {
             throw new IllegalArgumentException("non-finite coordinate " + value);
         }
         return result;
+    }
+
+    /**
+     * jsonld-java formats JSON integers with the JVM default locale, which can produce
+     * bidi marks, U+2212 minus signs and non-ASCII digits (e.g. fa-IR formats -19 as LRM, U+2212
+     * , U+06F1, U+06F9). Normalize these so Double.parseDouble can read the value.
+     */
+    static String toAsciiNumber(String value) {
+        StringBuilder result = new StringBuilder(value.length());
+        value.codePoints().forEach(c -> {
+            if (Character.getType(c) == Character.FORMAT) {
+                return;
+            }
+            if (c == '\u2212') {
+                result.append('-');
+            } else if (Character.isDigit(c)) {
+                result.append((char) ('0' + Character.digit(c, 10)));
+            } else {
+                result.appendCodePoint(c);
+            }
+        });
+        return result.toString();
     }
 
     private static class Bounds implements Comparable<Bounds> {
