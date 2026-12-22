@@ -5,7 +5,7 @@
 
 ## dataone-indexer version 3.6.0 & helm chart version 2.5.0
 
-### Release date: 2026-12-21
+### Release date: 2026-12-22
 
 ### dataone indexer version 3.6.0
 
