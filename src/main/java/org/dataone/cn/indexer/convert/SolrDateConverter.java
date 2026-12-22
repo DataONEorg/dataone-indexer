@@ -25,6 +25,7 @@ package org.dataone.cn.indexer.convert;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Locale;
 import java.util.TimeZone;
 
 import org.joda.time.DateTime;
@@ -106,7 +107,7 @@ public class SolrDateConverter implements IConverter{
 	public static Date ParseSolrDate(String date) {
         Date outputDate = null;
         try {
-            SimpleDateFormat sdf = new SimpleDateFormat(OUTPUT_DATE_FORMAT);
+            SimpleDateFormat sdf = new SimpleDateFormat(OUTPUT_DATE_FORMAT, Locale.ROOT);
             outputDate = sdf.parse(date);
         } catch (ParseException e) {
             return null;
